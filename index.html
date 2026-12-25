@@ -531,6 +531,14 @@ mark.stm.on{background:color-mix(in srgb,#c98a12 22%,transparent);border-bottom-
 .aud{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}
 .audh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}.audl{font-weight:700}.audf{font-size:13px;opacity:.7}
 .aud audio{width:100%;height:40px;display:block}.speed{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.audx{font-size:14px;margin-top:6px}.audx[hidden]{display:none}
+/* pinyin trên chữ Hán */
+ruby{ruby-position:over;margin:0 .07em;white-space:nowrap}
+rt{font-family:var(--vn);font-size:max(.55em,12px);line-height:1.15;font-weight:400;font-style:normal;color:var(--accent);text-align:center;-webkit-user-select:none;user-select:none}
+.tok.sel rt,.gapb rt{color:inherit}
+.opts.zh .ot,.sent,.tok,.po button,.stq,.gt,.gxs,.ws{line-height:1.9}
+.qz{line-height:2.1}.fsel{field-sizing:content;max-width:100%;margin:4px 4px 12px!important;vertical-align:middle}
+.vfp{display:block;font-size:15.5px;line-height:1.25;color:var(--accent);margin-top:2px}
+.numt button .wp{display:block;font-style:normal;font-size:12.5px;line-height:1.2}
 </style></head><body>
 <div class="wrap">
 <div class="top"><div class="toprow"><div class="brand">HSK 1 <span class="zh">(3.0)</span></div><div class="lpick"><button class="btn sm" id="prevL" aria-label="Bài trước">‹</button><select id="lsel" aria-label="Chọn bài"></select><button class="btn sm" id="nextL" aria-label="Bài sau">›</button></div><button class="lz exam" id="tabExam" onclick="show('exam')">Kiểm tra tổng hợp</button><button class="lz exam wbbtn" id="tabWb" onclick="show('wb')">Sổ từ sai <b id="wbN"></b></button></div><nav class="tabs" id="tabs"></nav></div>
@@ -563,6 +571,50 @@ const allWords=l=>D[l].batches.flat().concat(D[l].nums||[]);
 const isPN=w=>w.k==='tên riêng';
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
   [a[i],a[j]]=[a[j],a[i]]}return a};
+
+const PYD={"你好":"nǐ hǎo","王老师":"Wáng lǎoshī","大家":"dàjiā","好":"hǎo","学生":"xuéshēng","们":"men","老师":"lǎoshī","您":"nín","你们":"nǐmen","谢谢":"xièxie","不客气":"bú kèqi","同学":"tóngxué","再见":"zàijiàn","请问":"qǐngwèn","你":"nǐ","叫":"jiào","什么":"shénme","名字":"míngzi","我":"wǒ","是":"shì","对不起":"duìbuqǐ","没关系":"méi guānxi","没事":"méishì","很":"hěn","高兴":"gāoxìng","认识":"rènshi","也":"yě","人":"rén","的":"de","中国":"Zhōngguó","法国":"Fǎguó","中文":"Zhōngwén","这":"zhè","谁":"shéi","女朋友":"nǚpéngyou","哪":"nǎ","国":"guó","她":"tā","泰国":"Tàiguó","喂":"wèi","姐姐":"jiějie","工作":"gōngzuò","还":"hái","忙":"máng","吗":"ma","对":"duì","太":"tài","我们":"wǒmen","想":"xiǎng","有":"yǒu","多少":"duōshao","个":"gè","哥哥":"gēge","呢":"ne","没有":"méiyǒu","家":"jiā","几":"jǐ","口":"kǒu","爸爸":"bàba","妈妈":"māma","妹妹":"mèimei","和":"hé","儿子":"érzi","孩子":"háizi","女儿":"nǚ'ér","岁":"suì","他":"tā","今年":"jīnnián","多":"duō","大":"dà","零":"líng","二":"èr","两":"liǎng","三":"sān","四":"sì","五":"wǔ","六":"liù","七":"qī","八":"bā","九":"jiǔ","十":"shí","百":"bǎi","千":"qiān","今天":"jīntiān","号":"hào","月":"yuè","日":"rì","星期":"xīngqī","星期日":"Xīngqīrì","星期天":"Xīngqītiān","休息":"xiūxi","会":"huì","做饭":"zuò fàn","做":"zuò","面条儿":"miàntiáor","饺子":"jiǎozi","一些":"yìxiē","菜":"cài","下班":"xiàbān","新":"xīn","电脑":"diànnǎo","真":"zhēn","好看":"hǎokàn","喜欢":"xǐhuan","它":"tā","手机":"shǒujī","电话":"diànhuà","明天":"míngtiān","去":"qù","哪儿":"nǎr","超市":"chāoshì","买":"mǎi","东西":"dōngxi","些":"xiē","牛奶":"niúnǎi","吃":"chī","晚饭":"wǎnfàn","那边":"nàbiān","包子":"bāozi","非常":"fēicháng","好吃":"hǎochī","米饭":"mǐfàn","怎么":"zěnme","坐":"zuò","出租车":"chūzūchē","西安饭店":"Xī'ān Fàndiàn","现在":"xiànzài","点":"diǎn","早上":"zǎoshang","上午":"shàngwǔ","分":"fēn","课":"kè","下午":"xiàwǔ","见":"jiàn","吧":"ba","电影院":"diànyǐngyuàn","看":"kàn","电影":"diànyǐng","事":"shì","上课":"shàngkè","半":"bàn","下课":"xiàkè","在":"zài","里":"lǐ","晚上":"wǎnshang","医院":"yīyuàn","上班":"shàngbān","店":"diàn","分钟":"fēnzhōng","后":"hòu","房间":"fángjiān","外":"wài","只":"zhī","小":"xiǎo","猫":"māo","没":"méi","看见":"kànjiàn","桌子":"zhuōzi","下":"xià","漂亮":"piàoliang","学校":"xuéxiào","书店":"shūdiàn","前":"qián","能":"néng","到":"dào","午饭":"wǔfàn","饭":"fàn","病人":"bìngrén","医生":"yīshēng","胡医生":"Hú yīshēng","前边":"qiánbian","边":"biān","那个":"nàge","外边":"wàibian","椅子":"yǐzi","上":"shàng","本":"běn","书":"shū","那":"nà","第":"dì","学习":"xuéxí","白天":"báitiān","读书":"dúshū","朋友":"péngyou","唱":"chàng","歌":"gē","好听":"hǎotīng","电视":"diànshì","狗":"gǒu","玩":"wán","杯子":"bēizi","售货员":"shòuhuòyuán","这边":"zhèbiān","钱":"qián","这些":"zhèxiē","块":"kuài","那些":"nàxiē","这儿":"zhèr","水果":"shuǐguǒ","少":"shǎo","斤":"jīn","苹果":"píngguǒ","便宜":"piányi","商店":"shāngdiàn","衣服":"yīfu","件":"jiàn","元":"yuán","怎么样":"zěnmeyàng","贵":"guì","穿":"chuān","女":"nǚ","男":"nán","那儿":"nàr","时候":"shíhou","饭店":"fàndiàn","知道":"zhīdào","正在":"zhèngzài","找":"zhǎo","开车":"kāichē","车":"chē","读":"dú","大学":"dàxué","大学生":"dàxuéshēng","学":"xué","医":"yī","弟弟":"dìdi","起床":"qǐchuáng","睡觉":"shuìjiào","睡":"shuì","那里":"nàlǐ","哪里":"nǎlǐ","昨天":"zuótiān","问":"wèn","说":"shuō","要":"yào","小朋友":"xiǎopéngyǒu","天气":"tiānqì","这里":"zhèlǐ","天":"tiān","下雨":"xià yǔ","了":"le","雨":"yǔ","有点儿":"yǒudiǎnr","觉得":"juéde","冷":"lěng","雪":"xuě","来":"lái","公司":"gōngsī","生病":"shēngbìng","看病":"kànbìng","病":"bìng","一点儿":"yìdiǎnr","药":"yào","回":"huí","再":"zài","喝":"hē","热":"rè","水":"shuǐ","可以":"kěyǐ","问题":"wèntí","卖":"mài","打电话":"dǎ diànhuà","一下":"yíxià","服务员":"fúwùyuán","女士":"nǚshì","请":"qǐng","给":"gěi","杯":"bēi","早饭":"zǎofàn","这个":"zhège","面包":"miànbāo","鸡蛋":"jīdàn","先生":"xiānsheng","一半":"yíbàn","茶":"chá","火车":"huǒchē","中午":"zhōngwǔ","开":"kāi","有些":"yǒuxiē","有的":"yǒude","写":"xiě","都":"dōu","听见":"tīngjiàn","不要":"búyào","说话":"shuōhuà","听":"tīng","哪些":"nǎxiē","字":"zì","汉语":"Hànyǔ","汉字":"Hànzì","明年":"míngnián","中学":"zhōngxué","小学":"xiǎoxué","中学生":"zhōngxuéshēng","小学生":"xiǎoxuéshēng","上学":"shàngxué","他们":"tāmen","她们":"tāmen","它们":"tāmen","晚":"wǎn","爱":"ài","哪个":"nǎge","去年":"qùnián","男朋友":"nánpéngyou","年":"nián","好玩儿":"hǎowánr","西安":"Xī'ān","北京":"Běijīng","飞机":"fēijī","小时":"xiǎoshí","家人":"jiārén","时间":"shíjiān","机场":"jīchǎng","接":"jiē","住":"zhù","早":"zǎo","大兴机场":"Dàxīng Jīchǎng","早上好":"zǎoshang hǎo","晚上好":"wǎnshang hǎo","晚安":"wǎn'ān","明天见":"míngtiān jiàn","不用谢":"búyòng xiè","请进":"qǐng jìn","请坐":"qǐng zuò","欢迎":"huānyíng","越南":"Yuènán","日本":"Rìběn","韩国":"Hánguó","美国":"Měiguó","英国":"Yīngguó","德国":"Déguó","俄罗斯":"Éluósī","新加坡":"Xīnjiāpō","老挝":"Lǎowō","柬埔寨":"Jiǎnpǔzhài","马来西亚":"Mǎláixīyà","越南人":"Yuènán rén","越南语":"Yuènányǔ","英语":"Yīngyǔ","法语":"Fǎyǔ","韩语":"Hányǔ","日语":"Rìyǔ","爷爷":"yéye","奶奶":"nǎinai","外公":"wàigōng","外婆":"wàipó","丈夫":"zhàngfu","妻子":"qīzi","星期一":"Xīngqīyī","星期二":"Xīngqī'èr","星期三":"Xīngqīsān","星期四":"Xīngqīsì","星期五":"Xīngqīwǔ","星期六":"Xīngqīliù","一月":"Yīyuè","十二月":"Shí'èryuè","生日":"shēngrì","春节":"Chūnjié","公共汽车":"gōnggòng qìchē","地铁":"dìtiě","自行车":"zìxíngchē","摩托车":"mótuōchē","走路":"zǒulù","鱼":"yú","肉":"ròu","鸡肉":"jīròu","咖啡":"kāfēi","果汁":"guǒzhī","凌晨":"língchén","傍晚":"bàngwǎn","半夜":"bànyè","一刻":"yí kè","差五分八点":"chà wǔ fēn bā diǎn","上边":"shàngbian","下边":"xiàbian","里边":"lǐbian","左边":"zuǒbian","右边":"yòubian","旁边":"pángbiān","中间":"zhōngjiān","银行":"yínháng","听音乐":"tīng yīnyuè","跑步":"pǎobù","游泳":"yóuyǒng","打球":"dǎ qiú","跳舞":"tiàowǔ","旅游":"lǚyóu","爬山":"pá shān","逛街":"guàngjiē","看书":"kàn shū","人民币":"rénmínbì","角":"jiǎo","毛":"máo","香蕉":"xiāngjiāo","西瓜":"xīguā","裤子":"kùzi","裙子":"qúnzi","鞋子":"xiézi","帽子":"màozi","红色":"hóngsè","白色":"báisè","专业":"zhuānyè","经济":"jīngjì","法律":"fǎlǜ","考试":"kǎoshì","作业":"zuòyè","图书馆":"túshūguǎn","教室":"jiàoshì","宿舍":"sùshè","晴天":"qíngtiān","阴天":"yīntiān","刮风":"guāfēng","凉快":"liángkuai","感冒":"gǎnmào","发烧":"fāshāo","头疼":"tóuténg","咳嗽":"késou","菜单":"càidān","点菜":"diǎn cài","买单":"mǎidān","筷子":"kuàizi","勺子":"sháozi","绿茶":"lǜchá","红茶":"hóngchá","乌龙茶":"wūlóngchá","高中":"gāozhōng","幼儿园":"yòu'éryuán","铅笔":"qiānbǐ","本子":"běnzi","拼音":"pīnyīn","笔画":"bǐhuà","练习":"liànxí","长城":"Chángchéng","故宫":"Gùgōng","上海":"Shànghǎi","广州":"Guǎngzhōu","护照":"hùzhào","酒店":"jiǔdiàn","行李":"xíngli","飞机票":"fēijī piào","火车站":"huǒchēzhàn","北京欢迎你":"Běijīng huānyíng nǐ","欢":"huān","北":"běi","宜":"yí","什":"shén","孩":"hái","务":"wù","朋":"péng","今":"jīn","苹":"píng","现":"xiàn","售":"shòu","系":"xì","气":"qì","可":"kě","时":"shí","蛋":"dàn","关":"guān","起":"qǐ","胡":"hú","知":"zhī","中":"zhōng","床":"chuáng","星":"xīng","客":"kè","公":"gōng","妈":"mā","包":"bāo","么":"me","市":"shì","以":"yǐ","便":"biàn","牛":"niú","正":"zhèng","弟":"dì","谢":"xiè","题":"tí","友":"yǒu","语":"yǔ","面":"miàn","午":"wǔ","泰":"tài","司":"sī","汉":"hàn","亮":"liàng","条":"tiáo","非":"fēi","白":"bái","火":"huǒ","妹":"mèi","超":"chāo","爸":"bà","哥":"gē","机":"jī","影":"yǐng","间":"jiān","员":"yuán","文":"wén","名":"míng","先":"xiān","休":"xiū","房":"fáng","样":"yàng","候":"hòu","打":"dǎ","京":"jīng","喜":"xǐ","师":"shī","安":"ān","认":"rèn","息":"xī","道":"dào","场":"chǎng","士":"shì","习":"xí","视":"shì","出":"chū","期":"qī","姐":"jiě","同":"tóng","手":"shǒu","兴":"xìng","昨":"zuó","作":"zuò","米":"mǐ","飞":"fēi","高":"gāo","班":"bān","院":"yuàn","得":"de","生":"shēng","饺":"jiǎo","东":"dōng","漂":"piào","王":"wáng","商":"shāng","奶":"nǎi","西":"xī","觉":"jué","衣":"yī","识":"shí","鸡":"jī","怎":"zěn","脑":"nǎo","话":"huà","果":"guǒ","椅":"yǐ","工":"gōng","钟":"zhōng","老":"lǎo","校":"xiào","明":"míng","常":"cháng","法":"fǎ","服":"fú","子":"zi","租":"zū","儿":"ér","电":"diàn","桌":"zhuō","货":"huò","矮":"ǎi","把":"bǎ","拜":"bài","般":"bān","办":"bàn","保":"bǎo","报":"bào","备":"bèi","比":"bǐ","笔":"bǐ","必":"bì","编":"biān","变":"biàn","标":"biāo","表":"biǎo","别":"bié","兵":"bīng","波":"bō","布":"bù","部":"bù","层":"céng","查":"chá","产":"chǎn","长":"cháng","城":"chéng","成":"chéng","程":"chéng","乘":"chéng","齿":"chǐ","持":"chí","虫":"chóng","除":"chú","处":"chù","春":"chūn","词":"cí","此":"cǐ","次":"cì","聪":"cōng","从":"cóng","存":"cún","呆":"dāi","带":"dài","代":"dài","但":"dàn","当":"dāng","党":"dǎng","刀":"dāo","倒":"dǎo","导":"dǎo","德":"dé","灯":"dēng","等":"děng","敌":"dí","底":"dǐ","地":"dì","调":"diào","丁":"dīng","顶":"dǐng","定":"dìng","冬":"dōng","懂":"dǒng","动":"dòng","斗":"dǒu","督":"dū","度":"dù","肚":"dù","队":"duì","而":"ér","尔":"ěr","发":"fā","反":"fǎn","方":"fāng","放":"fàng","费":"fèi","风":"fēng","佛":"fó","附":"fù","付":"fù","复":"fù","改":"gǎi","概":"gài","干":"gān","格":"gé","革":"gé","各":"gè","根":"gēn","更":"gèng","功":"gōng","共":"gòng","固":"gù","拐":"guǎi","观":"guān","管":"guǎn","光":"guāng","广":"guǎng","规":"guī","过":"guò","海":"hǎi","浩":"hào","合":"hé","红":"hóng","猴":"hóu","虎":"hǔ","华":"huá","画":"huà","划":"huà","化":"huà","坏":"huài","换":"huàn","婚":"hūn","活":"huó","或":"huò","基":"jī","极":"jí","及":"jí","级":"jí","己":"jǐ","计":"jì","记":"jì","加":"jiā","嘉":"jiā","建":"jiàn","将":"jiāng","教":"jiào","较":"jiào","街":"jiē","阶":"jiē","结":"jié","解":"jiě","金":"jīn","紧":"jǐn","进":"jìn","近":"jìn","经":"jīng","井":"jǐng","究":"jiū","旧":"jiù","就":"jiù","具":"jù","决":"jué","军":"jūn","卡":"kǎ","考":"kǎo","克":"kè","孔":"kǒng","恐":"kǒng","快":"kuài","款":"kuǎn","拉":"lā","篮":"lán","浪":"làng","劳":"láo","乐":"lè","雷":"léi","理":"lǐ","礼":"lǐ","利":"lì","立":"lì","力":"lì","厉":"lì","连":"lián","良":"liáng","量":"liàng","料":"liào","林":"lín","领":"lǐng","流":"liú","龙":"lóng","楼":"lóu","旅":"lǚ","绿":"lǜ","路":"lù","论":"lùn","麻":"má","马":"mǎ","冒":"mào","霉":"méi","煤":"méi","每":"měi","美":"měi","梦":"mèng","民":"mín","命":"mìng","摩":"mó","末":"mò","耐":"nài","南":"nán","内":"nèi","念":"niàn","农":"nóng","努":"nǔ","排":"pái","胖":"pàng","批":"pī","脾":"pí","拼":"pīn","平":"píng","破":"pò","其":"qí","器":"qì","情":"qíng","球":"qiú","区":"qū","取":"qǔ","曲":"qǔ","趣":"qù","全":"quán","群":"qún","然":"rán","任":"rèn","如":"rú","入":"rù","赛":"sài","山":"shān","善":"shàn","烧":"shāo","蛇":"shé","社":"shè","深":"shēn","石":"shí","实":"shí","使":"shǐ","式":"shì","示":"shì","室":"shì","世":"shì","试":"shì","收":"shōu","寿":"shòu","瘦":"shòu","舒":"shū","鼠":"shǔ","属":"shǔ","数":"shù","思":"sī","私":"sī","算":"suàn","所":"suǒ","谈":"tán","堂":"táng","糖":"táng","特":"tè","疼":"téng","梯":"tī","提":"tí","体":"tǐ","停":"tíng","庭":"tíng","通":"tōng","统":"tǒng","头":"tóu","图":"tú","土":"tǔ","兔":"tù","团":"tuán","退":"tuì","完":"wán","万":"wàn","往":"wǎng","望":"wàng","委":"wěi","为":"wèi","位":"wèi","无":"wú","物":"wù","希":"xī","席":"xí","险":"xiǎn","线":"xiàn","相":"xiāng","像":"xiàng","向":"xiàng","象":"xiàng","心":"xīn","行":"xíng","型":"xíng","形":"xíng","姓":"xìng","性":"xìng","兄":"xiōng","修":"xiū","选":"xuǎn","压":"yā","亚":"yà","研":"yán","严":"yán","验":"yàn","羊":"yáng","阳":"yáng","业":"yè","移":"yí","已":"yǐ","意":"yì","义":"yì","因":"yīn","音":"yīn","阴":"yīn","鹰":"yīng","应":"yīng","赢":"yíng","用":"yòng","由":"yóu","犹":"yóu","油":"yóu","游":"yóu","又":"yòu","于":"yú","与":"yǔ","预":"yù","育":"yù","原":"yuán","越":"yuè","粤":"yuè","运":"yùn","造":"zào","则":"zé","增":"zēng","展":"zhǎn","站":"zhàn","战":"zhàn","章":"zhāng","张":"zhāng","者":"zhě","着":"zhe","争":"zhēng","政":"zhèng","支":"zhī","之":"zhī","直":"zhí","指":"zhǐ","志":"zhì","制":"zhì","质":"zhì","治":"zhì","种":"zhòng","重":"zhòng","众":"zhòng","周":"zhōu","州":"zhōu","猪":"zhū","主":"zhǔ","专":"zhuān","转":"zhuǎn","资":"zī","自":"zì","总":"zǒng","足":"zú","组":"zǔ","最":"zuì","丨":"kǔn","丶":"zhǔ","丿":"piě","乙":"yǐ","乚":"yǐ","亅":"jué","亠":"tóu","亻":"rén","冂":"jiōng","冖":"mì","冫":"bīng","凵":"kǎn","刂":"dāo","勹":"bāo","匕":"bǐ","匚":"fāng","匸":"xǐ","卜":"bǔ","卩":"jié","厂":"hǎn","厶":"sī","囗":"wéi","夂":"zhǐ","夊":"suī","夕":"xī","宀":"mián","寸":"cùn","尢":"wāng","尸":"shī","屮":"chè","巛":"chuān","川":"chuān","巾":"jīn","幺":"yāo","廴":"yǐn","廾":"gǒng","弋":"yì","弓":"gōng","彐":"jì","彡":"shān","彳":"chì","忄":"xīn","戈":"gē","户":"hù","戶":"hù","扌":"shǒu","攴":"pū","攵":"pū","曰":"yuē","木":"mù","欠":"qiàn","止":"zhǐ","歹":"dǎi","殳":"shū","毋":"wú","氏":"shì","氵":"shuǐ","灬":"huǒ","爪":"zhǎo","爫":"zhǎo","父":"fù","爻":"yáo","爿":"qiáng","丬":"qiáng","片":"piàn","牙":"yá","牜":"niú","犬":"quǎn","犭":"quǎn","玄":"xuán","玉":"yù","瓜":"guā","瓦":"wǎ","甘":"gān","田":"tián","疋":"pǐ","匹":"pǐ","疒":"nì","癶":"bō","皮":"pí","皿":"mǐn","目":"mù","矛":"máo","矢":"shǐ","礻":"shì","禸":"róu","禾":"hé","穴":"xué","竹":"zhú","糸":"mì","糹":"mì","纟":"mì","缶":"fǒu","网":"wǎng","罒":"wǎng","羽":"yǔ","耒":"lěi","耳":"ěr","聿":"yù","臣":"chén","至":"zhì","臼":"jiù","舌":"shé","舛":"chuǎn","舟":"zhōu","艮":"gèn","色":"sè","艸":"cǎo","艹":"cǎo","虍":"hū","血":"xuè","衤":"yī","襾":"yà","見":"jiàn","言":"yán","讠":"yán","谷":"gǔ","豆":"dòu","豕":"shǐ","豸":"zhì","貝":"bèi","贝":"bèi","赤":"chì","走":"zǒu","身":"shēn","車":"chē","辛":"xīn","辰":"chén","辵":"chuò","辶":"chuò","邑":"yì","阝":"yì","酉":"yǒu","釆":"biàn","钅":"jīn","長":"cháng","門":"mén","门":"mén","阜":"fù","隶":"dài","隹":"zhuī","青":"qīng","靑":"qīng","韋":"wéi","韦":"wéi","韭":"jiǔ","頁":"yè","页":"yè","風":"fēng","飛":"fēi","食":"shí","飠":"shí","饣":"shí","首":"shǒu","香":"xiāng","馬":"mǎ","骨":"gǔ","髟":"biāo","鬥":"dòu","鬯":"chàng","鬲":"gé, lì","鬼":"guǐ","魚":"yú","鳥":"niǎo","鸟":"niǎo","鹵":"lǔ","鹿":"lù","麥":"mài","麦":"mài","黃":"huáng","黄":"huáng","黍":"shǔ","黑":"hēi","黹":"zhǐ","黽":"mǐn","黾":"mǐn","鼎":"dǐng","鼓":"gǔ","鼻":"bí","齊":"qí","斉":"qí","齐":"qí","齒":"chǐ","龍":"lóng","龜":"guī","亀":"guī","龟":"guī","龠":"yuè","王一飞":"Wáng Yīfēi","一飞":"Yīfēi","王一雪":"Wáng Yīxuě","陈天中":"Chén Tiānzhōng","天中":"Tiānzhōng","白家月":"Bái Jiāyuè","家月":"Jiāyuè","安妮":"Ānnī","李文":"Lǐ Wén","刘明":"Liú Míng","刘小雪":"Liú Xiǎoxuě","小雪":"Xiǎoxuě","刘小明":"Liú Xiǎomíng","小明":"Xiǎomíng","杨同乐":"Yáng Tónglè","同乐":"Tónglè","小语":"Xiǎoyǔ","小胡":"Xiǎo Hú","骂":"mà","李":"lǐ","陈":"chén","减":"jiǎn","年纪":"niánjì","顾客":"gùkè","夏天":"xiàtiān","点儿":"diǎnr","玩儿":"wánr","前边儿":"qiánbianr","看看":"kànkan","家里":"jiā li","店里":"diàn li","医院里":"yīyuàn li","房间里":"fángjiān li","书店里":"shūdiàn li","学校里":"xuéxiào li","超市里":"chāoshì li","公司里":"gōngsī li","桌子上":"zhuōzi shang","椅子上":"yǐzi shang","书上":"shū shang","火车上":"huǒchē shang","车上":"chē shang","飞机上":"fēijī shang","睡了觉":"shuìle jiào","睡了一觉":"shuìle yí jiào","睡一觉":"shuì yí jiào","听不见":"tīng bú jiàn","看不见":"kàn bú jiàn","为什么":"wèi shénme","专有名词":"zhuānyǒu míngcí","年级":"niánjí","坡":"pō","摸":"mō","科":"kē","花":"huā","翁":"wēng","短":"duǎn","母":"mǔ","双":"shuāng","挑":"tiǎo","河":"hé","左":"zuǒ","右":"yòu","撇":"piě","横":"héng","竖":"shù","捺":"nà","折":"zhé","钩":"gōu","弯":"wān","斜":"xié","卧":"wò","临":"lín","乔":"qiáo","廷":"tíng","讨":"tǎo","乃":"nǎi","凸":"tū","朵":"duǒ","封口":"fēngkǒu","里头":"lǐtou","两边":"liǎngbiān","永":"yǒng","句":"jù","凶":"xiōng","幽":"yōu","巨":"jù","匠":"jiàng","结构":"jiégòu","构":"gòu","包围":"bāowéi","全包围":"quánbāowéi","半包围":"bànbāowéi","穿插":"chuānchā","品字形":"pǐnzìxíng","草":"cǎo","暴":"bào","竟":"jìng","翼":"yì","树":"shù","搬":"bān","围":"wéi","困":"kùn","噩":"è","兆":"zhào","品":"pǐn","森":"sēn","晶":"jīng","磊":"lěi","相离":"xiānglí","相接":"xiāngjiē","相交":"xiāngjiāo","后边":"hòubian","学生们":"xuéshēngmen","同学们":"tóngxuémen","老师们":"lǎoshīmen","朋友们":"péngyoumen","孩子们":"háizimen","小朋友们":"xiǎopéngyǒumen","大学校":"dà xuéxiào","看病人":"kàn bìngrén","王女士":"Wáng nǚshì","王先生":"Wáng xiānsheng","女孩子":"nǚháizi","男孩子":"nánháizi","一家人":"yì jiā rén","上有一只":"shang yǒu yì zhī"};
+/* ============== PINYIN TRÊN CHỮ HÁN ==============
+   Chữ Hán nào chưa có dòng pinyin đi kèm thì tự được gắn pinyin ở trên (thẻ ruby), kể cả nội dung vẽ ra sau (bài kiểm tra).
+   PYD: bảng từ → pinyin; riêng 不 và 一 đọc theo quy tắc biến điệu.
+   Phần có class nopy (câu hỏi chính pinyin) chỉ hiện pinyin sau khi trả lời, xem unPy(). */
+const PYM=Math.max(...Object.keys(PYD).map(k=>k.length)), HZR=/[\u3400-\u9fff]+/;
+const toneOf=p=>{const m=String(p||'').split(/\s/)[0].normalize('NFD').match(/[\u0304\u0301\u030c\u0300]/);return m?'\u0304\u0301\u030c\u0300'.indexOf(m[0])+1:0};
+/* z: một chuỗi chữ Hán liền nhau; pv: chữ đứng ngay trước; nx: pinyin và chữ đứng ngay sau (khi câu bị ngắt bởi thẻ hoặc chỗ trống) */
+function pySeg(z,pv,nx){
+  const t=[];
+  for(let i=0;i<z.length;){let n=Math.min(PYM,z.length-i);while(n>1&&!PYD[z.substr(i,n)])n--;const w=z.substr(i,n);t.push([w,PYD[w]||'',i]);i+=n}
+  t.forEach((x,k)=>{if(x[0]!=='不'&&x[0]!=='一')return;
+    const a=k?t[k-1][0]:pv||'', b=t[k+1]?[t[k+1][1],t[k+1][0]]:nx||null, rest=z.slice(x[2]+1), t4=b&&toneOf(b[0])===4;
+    if(x[0]==='不')x[1]=a&&rest.startsWith(a)?'bu':t4?'bú':'bù';
+    else x[1]=!b||/[第十百千零]$/.test(a)||/^[月日号]/.test(b[1])?'yī':t4||b[1][0]==='个'?'yí':'yì'});
+  return t}
+const pyTx=s=>String(s).split(/([\u3400-\u9fff]+)/).map((r,i)=>i%2?pySeg(r).map(x=>x[1]).join(' '):r).join('').trim();
+const rubW=(h,p)=>`<ruby>${h}<rp>(</rp><rt>${p}</rt><rp>)</rp></ruby>`;
+const PYSKIP='ruby,svg,script,style,select,textarea,.nopy,.av,.vh,.vh2,.lhead h1,.tn .zh,.ptb .zh,#nump', PYNEXT='.y,.exp,.wp,.p1,.xp,.fbp,.vp,.rp,.c2,.wc i';
+function hasPy(e){for(let k=0;k<3&&e&&e.id!=='view';k++,e=e.parentElement){const s=e.nextElementSibling;if(s&&s.matches(PYNEXT))return true}return false}
+function pySib(n,next){
+  for(let k=0;k<3;k++){const s=next?n.nextSibling:n.previousSibling;if(s)return s;
+    const p=n.parentElement;if(!p||!/^(MARK|B|I|SPAN)$/.test(p.nodeName)||p.matches('.ci,.cz,.ot,.tok,.spk,.gt,.gs'))return null;n=p}
+  return null}
+const sibTx=s=>s?String(s.textContent).replace(/\([^)]*\)/g,''):'';
+function pyNx(n){const s=pySib(n,true);if(!s)return null;
+  const a=s.dataset&&(s.dataset.a||s.dataset.n), m=(a||sibTx(s)).match(/^[\u3400-\u9fff]+/);
+  if(!m)return null;const f=pySeg(m[0])[0];return [f[1],f[0]]}
+function ann(root){
+  if(!root||(root.nodeType!==1&&root.nodeType!==3))return;
+  const host=root.nodeType===3?root.parentElement:root;if(!host||!root.isConnected||host.closest(PYSKIP))return;
+  const ns=[],out=[];
+  if(root.nodeType===3)ns.push(root);else{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())ns.push(w.currentNode)}
+  ns.forEach(n=>{const s=n.data,e=n.parentElement;if(!HZR.test(s)||e.closest(PYSKIP)||hasPy(e))return;
+    const ps=s.split(/([\u3400-\u9fff]+)/);let any=false;
+    const h=ps.map((r,i)=>{if(!(i%2))return esc(r);
+      const pv=i===1&&!ps[0]?sibTx(pySib(n,false)).slice(-1):'', nx=i===ps.length-2&&!ps[i+1]?pyNx(n):null;
+      return pySeg(r,/[\u3400-\u9fff]/.test(pv)?pv:'',nx).map(x=>x[1]?(any=true,rubW(x[0],x[1])):x[0]).join('<wbr>')}).join('');
+    if(any)out.push([n,h])});
+  out.forEach(([n,h])=>{const t=document.createElement('template');t.innerHTML=h;n.replaceWith(t.content)});
+}
+function unPy(){$$('.nopy').forEach(e=>{e.classList.remove('nopy');ann(e)})}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(ann))).observe(document.body,{childList:true,subtree:true});
 
 /* ============== PHÁT ÂM (giọng đọc của trình duyệt) ============== */
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
@@ -600,7 +652,7 @@ function setAud(r){AUDRATE=r;try{localStorage.setItem('hsk1audrate',r)}catch(e){
 function setRate(v){RATE=+v;try{localStorage.setItem('hsk1rate',v)}catch(e){} $$('.rch').forEach(c=>c.classList.toggle('on',+c.dataset.r===RATE))}
 const rateB=()=>`<span class="sub">Tốc độ đọc</span>${[.5,.8,1].map(r=>`<button type="button" class="chip rch ${r===RATE?'on':''}" data-r="${r}" onclick="setRate(${r})">${r===.5?'Chậm':r===.8?'Vừa':'Thường'}</button>`).join('')}`;
 
-/* Từ mới dạng thẻ: chỉ hiện chữ Hán, bấm để lật (pinyin, nghĩa, cụm từ, ví dụ, từ liên quan) */
+/* Từ mới dạng thẻ: mặt trước có chữ Hán và pinyin, bấm để lật (nghĩa, cụm từ, ví dụ, từ liên quan) */
 function vocabTable(ws,id){const VAU=id==="vnum"; /* Từ mới nghe bằng audio giáo trình; chỉ thẻ Số đếm có loa từng từ */
   return `<div class="tools"><span class="sub">Bấm vào thẻ để lật · bấm lần nữa để che lại</span>
      <span style="flex:1"></span>
@@ -613,7 +665,7 @@ function vocabTable(ws,id){const VAU=id==="vnum"; /* Từ mới nghe bằng audi
       const rel=(w.rel||[]);
       return `<div class="vc" tabindex="0" role="button" aria-expanded="false" onclick="flipCard(this,event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipCard(this,event)}">
         <span class="vn">${i+1}</span>
-        <div class="vf"><span class="vh">${w.h}</span>${w.x?'<sup class="star" title="Vượt cấp HSK 1">*</sup>':''}${w.l3?`<span class="l3">3.0: cấp ${w.l3}</span>`:''}${w.seen?`<span class="seen">đã gặp ở bài ${w.seen}</span>`:''}</div>
+        <div class="vf"><span class="vh">${w.h}</span>${w.x?'<sup class="star" title="Vượt cấp HSK 1">*</sup>':''}<span class="vfp">${esc(w.p)}</span>${w.l3?`<span class="l3">3.0: cấp ${w.l3}</span>`:''}${w.seen?`<span class="seen">đã gặp ở bài ${w.seen}</span>`:''}</div>
         <div class="vd">
           <div class="vtop"><span class="vh2">${w.h}</span><span class="vp">${esc(w.p)}</span>${VAU?' '+sayB(w.h):''}${w.l3?`<span class="l3" style="margin-left:0">3.0: cấp ${w.l3}</span>`:''}${w.seen?`<span class="seen">đã gặp ở bài ${w.seen}</span>`:''}</div>
           <div class="vm">${w.k?`<span class="pos">${esc(w.k)}</span> `:''}${esc(w.v)}</div>
@@ -835,7 +887,7 @@ const numZ=n=>n<10?DG[n]:(n<20?'':DG[Math.floor(n/10)])+'十'+(n%10?DG[n%10]:'')
 const numP=n=>n<10?DP[n]:(n<20?'':DP[Math.floor(n/10)])+'shí'+(n%10?(n%10===2?"'":'')+DP[n%10]:'');
 function numPanel(L){return `<div class="sh"><h2>Số đếm</h2><span class="tag">${L.nums.length} từ</span></div>${vocabTable(L.nums,'vnum')}
   <h3 class="h3s">Bảng số 0 đến 99</h3><div class="sub" style="margin-bottom:8px">Bấm vào số để nghe. Dưới đây là pinyin của số vừa bấm: <b id="nump" style="color:var(--accent);font-size:18px">líng</b></div>
-  <div class="numt">${Array.from({length:100},(_,n)=>`<button data-say="${numZ(n)}" onclick="document.getElementById('nump').textContent=numZ(${n})+' '+numP(${n})"><b>${n}</b>${numZ(n)}</button>`).join('')}</div>
+  <div class="numt">${Array.from({length:100},(_,n)=>`<button data-say="${numZ(n)}" onclick="document.getElementById('nump').textContent=numZ(${n})+' '+numP(${n})"><b>${n}</b><span>${numZ(n)}</span><i class="wp">${numP(n)}</i></button>`).join('')}</div>
   <h3 class="h3s">Số lớn</h3><div class="cl">${[['一百','yìbǎi','100'],['二百零八','èrbǎi líng bā','208'],['九百九十九','jiǔbǎi jiǔshíjiǔ','999'],['一千','yìqiān','1000'],['一千五百二十八','yìqiān wǔbǎi èrshíbā','1528'],['九千九百九十九','jiǔqiān jiǔbǎi jiǔshíjiǔ','9999']].map(x=>`<span class="ci" style="align-items:center"><b>${x[2]}</b><span class="cz">${x[0]}</span><span class="wp">${x[1]}</span>${sayB(x[0])}</span>`).join('')}</div>`}
 
 /* ============== VẬN DỤNG ============== */
@@ -847,7 +899,7 @@ function yyPanel(L,n){const Y=L.yy2;let h=`<div class="sh"><h2>Vận dụng</h2>
     for(const i in g)h+=audioBox(n,2*i+1,`Nghe bài khoá ${+i+1}`)+g[i].map(q=>`<div class="pq"><div class="qz">${q[1]}</div><div class="qv">${esc(q[5])}</div><div class="po" data-a="${q[4]}">${q[3].map((o,k)=>`<button onclick="pqPick(this,${k===q[4]})">${'ABC'[k]}. ${o}</button>`).join('')}</div></div>`).join('')}
   if(Y.a){h+=`<h3 class="h3s">Trả lời câu hỏi theo bài khoá</h3><div class="sub" style="margin-bottom:8px">Tự trả lời thành tiếng rồi mở gợi ý.</div>`+Y.a.map(a=>`<details class="gcard yyq"><summary><span class="gt">${a[1][0]}</span><span class="gs">Bài khoá ${a[0]+1}</span></summary><div class="gbody"><div class="y" style="color:var(--accent)">${esc(a[1][1])}</div><div class="sub">${esc(a[1][2])}</div><div class="eg"><div class="z">${a[2][0]} ${sayB(a[2][0])}</div><div class="y">${esc(a[2][1])}</div><div class="v">${esc(a[2][2])}</div></div></div></details>`).join('')}
   if(Y.dia)h+=`<h3 class="h3s">Hoàn thành hội thoại</h3><div class="sub" style="margin-bottom:8px">Nghĩ từ cần điền rồi bấm vào chỗ trống để xem gợi ý.</div>`+Y.dia.map(d=>`<div class="pq"><div class="qz pre">${esc(d[0]).replace(/（([^）]+)）/g,(m,a)=>`<button class="gapb" onclick="this.classList.add('on')" aria-label="Xem đáp án">${a}</button>`)}</div><details><summary class="sub" style="cursor:pointer">Bản dịch</summary><div class="pre">${esc(d[1])}</div></details></div>`).join('');
-  if(Y.fill)h+=`<h3 class="h3s">Chọn từ điền vào chỗ trống</h3><div class="cl" style="margin-bottom:10px">${Y.fill.bank.map((b,i)=>`<span class="ci"><b>${'ABCDE'[i]}</b><span class="cz">${b}</span></span>`).join('')}</div>`+Y.fill.it.map(f=>{const as=f[1].split('/');let k=0;return `<div class="pq"><div class="qz">${esc(f[0]).replace(/_{2,}/g,()=>`<select class="fsel" data-a="${as[k++]}" onchange="fSel(this)" aria-label="Chọn từ"><option value="">＿＿</option>${Y.fill.bank.map(b=>`<option>${b}</option>`).join('')}</select>`)}</div><details><summary class="sub" style="cursor:pointer">Bản dịch</summary>${esc(f[2])}</details></div>`}).join('');
+  if(Y.fill)h+=`<h3 class="h3s">Chọn từ điền vào chỗ trống</h3><div class="cl" style="margin-bottom:10px">${Y.fill.bank.map((b,i)=>`<span class="ci"><b>${'ABCDE'[i]}</b><span class="cz">${b}</span></span>`).join('')}</div>`+Y.fill.it.map(f=>{const as=f[1].split('/');let k=0;return `<div class="pq"><div class="qz">${esc(f[0]).replace(/_{2,}/g,()=>`<select class="fsel" data-a="${as[k++]}" onchange="fSel(this)" aria-label="Chọn từ"><option value="">＿＿</option>${Y.fill.bank.map(b=>`<option value="${b}">${b} (${pyTx(b)})</option>`).join('')}</select>`)}</div><details><summary class="sub" style="cursor:pointer">Bản dịch</summary>${esc(f[2])}</details></div>`}).join('');
   if(Y.act)h+=`<h3 class="h3s">Hoạt động</h3><div class="pq"><div>${esc(Y.act[0])}</div>${Y.act[1].map(x=>`<div class="stq" style="border-color:var(--purple)">${x[0]?`<b class="spk">${esc(x[0])}</b>`:''}<span class="zh" style="color:var(--ink)">${x[1]}</span> ${sayB(x[1])}<div class="stqv">${esc(x[2])}</div></div>`).join('')}</div>`;
   if(Y.ve)h+=`<h3 class="h3s">Cùng đọc bài vè</h3>${veBox(Y.ve,n)}`;
   if(Y.gift)h+=`<h3 class="h3s">Góc văn hoá</h3><div class="pq">${esc(Y.gift)}</div>`;
@@ -1018,7 +1070,7 @@ function makeQ(){
       const src = (lv===0?P:P.filter(x=>x.L===w.L)).filter(x=>!near(x,w));
       const o=others(src.length>4?src:P.filter(x=>!near(x,w)),w.v,3,'v').map(vq);
       if(o.length<3) continue;
-      q={t,L:w.L,w,key:'hv'+w.h,ask:`<div class="big">${w.h}</div>`,
+      q={t,L:w.L,w,key:'hv'+w.h,ask:`<div class="big">${rubW(w.h,w.p)}</div>`,
          a:vq(w),o:shuffle([vq(w),...o])};
     } else if(t==='vh'){
       const src = (lv===0?P:P.filter(x=>x.L===w.L&&x.h.length===w.h.length)).filter(x=>!near(x,w));
@@ -1098,7 +1150,7 @@ function ctrlHtml(q,pick){
       <div class="ordact"><button class="btn" onclick="tokReset()">Xoá</button>
         <button class="btn primary" id="go" onclick="checkOrder()">Kiểm tra</button></div></div>`;
   const zh=/[一-鿿]/.test(q.o.join(''));
-  return `<div class="opts${zh?' zh':''}">${q.o.map((o,k)=>
+  return `<div class="opts${zh?' zh':''}${q.t==='pyh'?' nopy':''}">${q.o.map((o,k)=>
       `<button type="button" class="opt" onclick="${pick}(${k})"><span class="ok-k">${'ABCD'[k]}</span><span class="ot">${esc(o)}</span></button>`).join('')}</div>`;
 }
 /* Giải thích cho câu ngữ pháp: câu hoàn chỉnh + quy tắc phân biệt của điểm ngữ pháp */
@@ -1114,7 +1166,8 @@ function gramExplain(q){
 }
 function updScore(){const b=$('.qscore'); if(b) b.innerHTML=`<b class="okc">✓ ${E.right}</b><b class="badc">✗ ${E.wrong}</b>`}
 function bodyHtml(q){
-  return `<div class="qbody">${q.ask}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:''}</div>`;
+  const na=/[一-鿿]/.test(q.a)?att(ansClean(q.a)):''; // chữ sẽ điền: để 不/一 đứng trước chỗ trống đọc đúng thanh
+  return `<div class="qbody${q.t==='py'?' nopy':''}">${String(q.ask).split('<span class="gap">').join(`<span class="gap" data-n="${na}">`)}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:''}</div>`;
 }
 function wireQ(q,next){
   E.answered=false; E.sel=[];
@@ -1168,7 +1221,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&E.answered){e.preventDefault();clearTimeout(E.tm);E.queue?nextRetry():nextExamQ()}
 });
 function grade(ok,given){
-  if(E.answered)return; E.answered=true; wbRecord(E.q,ok);
+  if(E.answered)return; E.answered=true; unPy(); wbRecord(E.q,ok);
   E.hist.push({lv:E.lv,ok});
   if(ok){E.right++;E.streak++;
     if(!E.queue&&E.lv<2&&E.streak>=UP[E.lv]){E.lv++;E.streak=0;flash('▲ Lên mức '+LV[E.lv].n)}
@@ -1275,7 +1328,7 @@ function finishExam(){
     </div></div>
     ${E.missed.length?`<div class="review"><h2 style="font-size:16px">Câu đã sai</h2>
       ${E.missed.map(m=>`<div class="r">
-        <div class="q">${String(m.q.ask||'').replace(/<[^>]+>/g,' ').trim()||m.q.a}</div>
+        <div class="q">${String(m.q.ask||'').replace(/<rp>.*?<\/rp>|<rt>.*?<\/rt>/g,'').replace(/<[^>]+>/g,' ').trim()||m.q.a}</div>
         <div class="a">Bạn trả lời <b style="color:var(--bad)">${esc(m.given)}</b> ·
           Đáp án <b style="color:var(--ok)">${esc(m.q.a)}</b> · Bài ${m.q.L} · ${TN[m.q.t]||''}</div>
         </div>`).join('')}</div>`
@@ -1437,7 +1490,7 @@ function makeSeqQ(it){
               : (canFill?['han','fillType','py','pyhType']:['han','py','pyhType']);
   const t=rnd(types);
   if(t==='hv'){const o=others((lv===0?pool().concat(P):P).filter(x=>!near(x,w)),w.v,3,'v').map(vq);
-    return {t,L:n,w,key:'hv'+w.h,ask:`<div class="big">${w.h}</div>`,a:vq(w),o:shuffle([vq(w),...o])};}
+    return {t,L:n,w,key:'hv'+w.h,ask:`<div class="big">${rubW(w.h,w.p)}</div>`,a:vq(w),o:shuffle([vq(w),...o])};}
   if(t==='ls'){const q0=pyhQ('pyh',w,P,n);return {...q0,t:'ls',key:'ls'+w.h,ask:sayB(w.h,'big'),hint:''}}
   if(t==='pyh'||t==='pyhType') return pyhQ(t,w,P,n);
   if(t==='vh'){const src=P.filter(x=>x.h.length===w.h.length&&x.h!==w.h&&!near(x,w));
@@ -1466,7 +1519,7 @@ function show(what,n){
     $('#tabs').innerHTML='<span class="sub" style="padding:6px 2px">Trộn câu hỏi từ nhiều bài, chọn bài bên dưới.</span>';renderExamSetup();window.scrollTo({top:0})}
   else openTab(n||ST.n,'v0');
 }
-$('#lsel').innerHTML=`<option value="0">Nhập môn</option>`+LS.map(l=>`<option value="${l}">Bài ${l} · ${D[l].tz}</option>`).join('');
+$('#lsel').innerHTML=`<option value="0">Nhập môn</option>`+LS.map(l=>`<option value="${l}">Bài ${l} · ${D[l].tz} (${esc(D[l].tp)})</option>`).join('');
 $('#lsel').onchange=e=>openTab(+e.target.value);
 $('#prevL').onclick=()=>{const i=ALLN.indexOf(ST.n);if(i>0)openTab(ALLN[i-1])};
 $('#nextL').onclick=()=>{const i=ALLN.indexOf(ST.n);if(i<ALLN.length-1)openTab(ALLN[i+1])};
