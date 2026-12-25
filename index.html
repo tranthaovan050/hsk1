@@ -527,6 +527,10 @@ mark.stm.on{background:color-mix(in srgb,#c98a12 22%,transparent);border-bottom-
 .chip.stchip.on{color:#fff}
 .chip{display:inline-flex;align-items:center}
 .say svg{width:17px!important;height:17px!important}.say.big svg{width:36px!important;height:36px!important}
+
+.aud{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.audh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}.audl{font-weight:700}.audf{font-size:13px;opacity:.7}
+.aud audio{width:100%;height:40px;display:block}.speed{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.audx{font-size:14px;margin-top:6px}.audx[hidden]{display:none}
 </style></head><body>
 <div class="wrap">
 <div class="top"><div class="toprow"><div class="brand">HSK 1 <span class="zh">3.0</span></div><div class="lpick"><button class="btn sm" id="prevL" aria-label="Bài trước">‹</button><select id="lsel" aria-label="Chọn bài"></select><button class="btn sm" id="nextL" aria-label="Bài sau">›</button></div><button class="lz exam" id="tabExam" onclick="show('exam')">Kiểm tra tổng hợp</button><button class="lz exam wbbtn" id="tabWb" onclick="show('wb')">Sổ từ sai <b id="wbN"></b></button></div><nav class="tabs" id="tabs"></nav></div>
@@ -569,6 +573,7 @@ if(SY){pickVoice();try{SY.addEventListener('voiceschanged',pickVoice)}catch(e){}
 function toast(m){$$('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
 let SAID=false;
 function tts(t,r){
+  pauseA();
   if(!SY||!window.SpeechSynthesisUtterance){toast('Trình duyệt này không có giọng đọc. Hãy mở bằng Chrome, Edge hoặc Safari.');return}
   try{SY.cancel()}catch(e){}
   const parts=Array.isArray(t)?t:[t];
@@ -580,12 +585,23 @@ function tts(t,r){
 const att=s=>esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const sayB=(t,cls)=>`<button type="button" class="say ${cls||''}" aria-label="Nghe" data-say="${att(t)}">${SPK}</button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();tts(b.dataset.say)}},true);
-function stopAudio(){try{SY&&SY.cancel()}catch(e){}}
+function pauseA(x){$$('audio').forEach(a=>{if(a!==x)try{a.pause()}catch(e){}})}
+function stopAudio(){try{SY&&SY.cancel()}catch(e){} pauseA()}
+/* ============== AUDIO GIÁO TRÌNH ==============
+   audio/NN-K.mp3 theo số track in trong sách: K lẻ (1,3,5) = bài khoá 1,2,3; K chẵn (2,4,6) = từ mới 1,2,3 */
+let AUDRATE=1; try{AUDRATE=+localStorage.getItem('hsk1audrate')||1}catch(e){}
+const audSrc=(n,k)=>`audio/${String(n).padStart(2,'0')}-${k}.mp3`;
+function audioBox(n,k,label){
+  return `<div class="aud"><div class="audh"><span class="audl">${label}</span><span class="audf">Giáo trình · track ${n}-${k}</span></div>
+    <audio controls preload="metadata" src="${audSrc(n,k)}" aria-label="${label}" onloadedmetadata="this.playbackRate=AUDRATE" onplay="try{SY&&SY.cancel()}catch(e){} pauseA(this)" onerror="this.nextElementSibling.hidden=false"></audio>
+    <div class="audx" hidden>Không tải được file nghe. Kiểm tra mạng rồi tải lại trang.</div>
+    <div class="speed">${[.75,.9,1,1.25].map(r=>`<button type="button" class="chip ach ${r===AUDRATE?'on':''}" data-r="${r}" onclick="setAud(${r})">${r}×</button>`).join('')}</div></div>`}
+function setAud(r){AUDRATE=r;try{localStorage.setItem('hsk1audrate',r)}catch(e){} $$('audio').forEach(a=>a.playbackRate=r);$$('.ach').forEach(c=>c.classList.toggle('on',+c.dataset.r===r))}
 function setRate(v){RATE=+v;try{localStorage.setItem('hsk1rate',v)}catch(e){} $$('.rch').forEach(c=>c.classList.toggle('on',+c.dataset.r===RATE))}
 const rateB=()=>`<span class="sub">Tốc độ đọc</span>${[.5,.8,1].map(r=>`<button type="button" class="chip rch ${r===RATE?'on':''}" data-r="${r}" onclick="setRate(${r})">${r===.5?'Chậm':r===.8?'Vừa':'Thường'}</button>`).join('')}`;
 
 /* Từ mới dạng thẻ: chỉ hiện chữ Hán, bấm để lật (pinyin, nghĩa, cụm từ, ví dụ, từ liên quan) */
-function vocabTable(ws,id){const VAU=id==="vnum"; /* chưa có audio cho Từ mới: chỉ thẻ Số đếm còn loa */
+function vocabTable(ws,id){const VAU=id==="vnum"; /* Từ mới nghe bằng audio giáo trình; chỉ thẻ Số đếm có loa từng từ */
   return `<div class="tools"><span class="sub">Bấm vào thẻ để lật · bấm lần nữa để che lại</span>
      <span style="flex:1"></span>
      <button class="btn sm" onclick="revAll('${id}',true)">Lật hết</button>
@@ -854,9 +870,9 @@ function panel(n,id){
   if(n===0)return nmPanel(id);
   const L=D[n];
   if(/^v\d$/.test(id)){const i=+id.slice(1),b=L.batches[i].filter(w=>!isPN(w)),pn=i===L.texts.length-1?L.batches.flat().filter(isPN):[];
-    return `${i===0?`<details class="goals" open><summary>Mục tiêu bài ${n}</summary><ul>${L.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></details>`:''}<div class="sh"><h2>Từ mới ${i+1}</h2><span class="tag">${b.length} từ</span></div>${b.length?vocabTable(b,'vt'+i):''}
+    return `${i===0?`<details class="goals" open><summary>Mục tiêu bài ${n}</summary><ul>${L.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></details>`:''}<div class="sh"><h2>Từ mới ${i+1}</h2><span class="tag">${b.length} từ</span></div>${audioBox(n,2*i+2,`Nghe từ mới ${i+1}`)}${b.length?vocabTable(b,'vt'+i):''}
       ${pn.length?`<div class="sh vsub"><h3>Tên riêng · <span class="zh">专有名词</span></h3><span class="tag">${pn.length} từ</span></div>${vocabTable(pn,'vpn')}`:''}`}
-  if(/^t\d$/.test(id)){const i=+id.slice(1);return `<div class="sh"><h2>Bài khoá ${i+1}</h2><span class="tag">${L.texts[i].lines.length} câu</span></div>${textSec(L.texts[i],i)}`}
+  if(/^t\d$/.test(id)){const i=+id.slice(1);return `<div class="sh"><h2>Bài khoá ${i+1}</h2><span class="tag">${L.texts[i].lines.length} câu</span></div>${audioBox(n,2*i+1,`Nghe bài khoá ${i+1}`)}${textSec(L.texts[i],i)}`}
   if(id==='num')return numPanel(L);
   if(id==='st')return stPanel(L,n);
   if(id==='wr')return wrPanel(L,n);
