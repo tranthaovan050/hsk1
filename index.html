@@ -588,7 +588,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 function pauseA(x){$$('audio').forEach(a=>{if(a!==x)try{a.pause()}catch(e){}})}
 function stopAudio(){try{SY&&SY.cancel()}catch(e){} pauseA()}
 /* ============== AUDIO GIÁO TRÌNH ==============
-   audio/NN-K.mp3 theo số track in trong sách: K lẻ (1,3,5) = bài khoá 1,2,3; K chẵn (2,4,6) = từ mới 1,2,3 */
+   audio/NN-K.mp3 theo số track in trong sách: K lẻ (1,3,5) = bài khoá 1,2,3; K chẵn (2,4,6) = từ mới 1,2,3; K=7 (bài 1-3) = bài vè */
 let AUDRATE=1; try{AUDRATE=+localStorage.getItem('hsk1audrate')||1}catch(e){}
 const audSrc=(n,k)=>`audio/${String(n).padStart(2,'0')}-${k}.mp3`;
 function audioBox(n,k,label){
@@ -706,7 +706,6 @@ function textSec(t,i){
      <div><div class="nm">${esc(l.s)}</div><div class="z1">${stMark(t,k,l.z)}</div><div class="p1">${esc(l.p)}</div><div class="v1">${esc(l.v)}</div></div></div>`).join('')}</div>
    ${t.note?`<div class="warn"><b>Tiểu Ngữ giúp sức:</b> ${esc(t.note)}</div>`:''}`;
 }
-function playText(i){tts(D[ST.n].texts[i].lines.map(l=>l.z))}
 
 /* ============== DỮ LIỆU NÉT CHỮ + TẬP VIẾT ============== */
 let HW=null,HWP=null;
@@ -796,7 +795,7 @@ function nmPanel(id){
   if(id==='tone') return `<div class="sh"><h2>Thanh điệu</h2></div><div class="nbar">${rateB()}</div><div class="tn">${B.tones.map((t,i)=>`<div class="t1"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M12 10V74M12 10H76M12 26H76M12 42H76M12 58H76M12 74H76" stroke="var(--line)" fill="none"/><path d="${['M16 11H72','M16 42L72 11','M16 58L36 73L72 27','M16 11L72 73','M42 42h1'][i]}" stroke="var(--accent)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div><h3>${t[0]}${t[1]?` <span class="sub">(${t[1]})</span>`:''}</h3><span class="m">${t[2]}</span> <span class="zh" style="font-size:24px;color:var(--ink)">${t[3]}</span> <span class="sub">${t[4]}</span> ${sayB(t[3])}</div><div style="grid-column:1/-1;font-size:16px">${t[5]}</div></div>`).join('')}</div>
     <h3 class="h3s">Biến điệu</h3>${B.sandhi.map(s=>`<div class="pq"><b style="font-size:18px">${s[0]}</b><div style="margin:4px 0 8px">${s[1]}</div><div class="cl">${s[2].map(x=>`<span class="ci" style="align-items:center"><span class="cz" style="font-size:21px">${x[0]}</span><span class="wp">${x[1]}</span><span class="cv">${x[2]}</span>${sayB(x[0])}</span>`).join('')}</div></div>`).join('')}
-    <h3 class="h3s">Bài vè luyện bốn thanh (bài 1)</h3>${veBox(D[1].yy2.ve)}`;
+    <h3 class="h3s">Bài vè luyện bốn thanh (bài 1)</h3>${veBox(D[1].yy2.ve,1)}`;
   if(id==='am') return `<div class="sh"><h2>Thanh mẫu và vận mẫu</h2></div><div class="sub" style="margin-bottom:10px">Bấm loa để nghe chữ mẫu có âm đó. Phần so với tiếng Việt chỉ là gần đúng, hãy nghe và bắt chước.</div><div class="nbar">${rateB()}</div>
     <h3 class="h3s">21 thanh mẫu</h3><div class="ptb">${B.init.map(x=>`<div class="pt"><b>${x[0]}</b><span>${x[2]} <span class="zh" style="color:var(--ink)">${x[1]}</span></span>${sayB(x[1])}<small>${x[3]}</small></div>`).join('')}</div>
     ${B.fin.map(g=>`<h3 class="h3s">${g[0]}</h3><div class="ptb">${g[1].map(x=>`<div class="pt"><b>${x[0]}</b><span>${x[2]} <span class="zh" style="color:var(--ink)">${x[1]}</span></span>${sayB(x[1])}<small>${x[3]}</small></div>`).join('')}</div>`).join('')}
@@ -840,17 +839,17 @@ function numPanel(L){return `<div class="sh"><h2>Số đếm</h2><span class="ta
   <h3 class="h3s">Số lớn</h3><div class="cl">${[['一百','yìbǎi','100'],['二百零八','èrbǎi líng bā','208'],['九百九十九','jiǔbǎi jiǔshíjiǔ','999'],['一千','yìqiān','1000'],['一千五百二十八','yìqiān wǔbǎi èrshíbā','1528'],['九千九百九十九','jiǔqiān jiǔbǎi jiǔshíjiǔ','9999']].map(x=>`<span class="ci" style="align-items:center"><b>${x[2]}</b><span class="cz">${x[0]}</span><span class="wp">${x[1]}</span>${sayB(x[0])}</span>`).join('')}</div>`}
 
 /* ============== VẬN DỤNG ============== */
-const veBox=v=>`<div class="vebox"><div class="zh">${v[0]} ${sayB(v[0])}</div><div class="wp">${esc(v[1])}</div><div>${esc(v[2])}</div><div class="sub">${esc(v[3]||'')}</div></div>`;
+const veBox=(v,n)=>`${audioBox(n,7,'Nghe bài vè')}<div class="vebox"><div class="zh">${v[0]}</div><div class="wp">${esc(v[1])}</div><div>${esc(v[2])}</div><div class="sub">${esc(v[3]||'')}</div></div>`;
 function pqPick(el,ok){const b=el.parentNode;if(b.dataset.d)return;b.dataset.d=1;[...b.children].forEach((x,i)=>{if(i===+b.dataset.a)x.classList.add('ok')});if(!ok)el.classList.add('bad')}
 function fSel(el){el.classList.remove('ok','bad');if(el.value)el.classList.add(el.value===el.dataset.a?'ok':'bad')}
 function yyPanel(L,n){const Y=L.yy2;let h=`<div class="sh"><h2>Vận dụng</h2></div>`;
   if(Y.q){h+=`<h3 class="h3s">Nghe hội thoại và chọn đáp án đúng</h3>`;const g={};Y.q.forEach(q=>(g[q[0]]=g[q[0]]||[]).push(q));
-    for(const i in g)h+=`<div class="nbar"><b>Bài khoá ${+i+1}</b><button class="btn sm primary" onclick="playText(${i})">▶ Nghe</button><button class="btn sm" onclick="stopAudio()">Dừng</button></div>`+g[i].map(q=>`<div class="pq"><div class="qz">${q[1]}</div><div class="qv">${esc(q[5])}</div><div class="po" data-a="${q[4]}">${q[3].map((o,k)=>`<button onclick="pqPick(this,${k===q[4]})">${'ABC'[k]}. ${o}</button>`).join('')}</div></div>`).join('')}
+    for(const i in g)h+=audioBox(n,2*i+1,`Nghe bài khoá ${+i+1}`)+g[i].map(q=>`<div class="pq"><div class="qz">${q[1]}</div><div class="qv">${esc(q[5])}</div><div class="po" data-a="${q[4]}">${q[3].map((o,k)=>`<button onclick="pqPick(this,${k===q[4]})">${'ABC'[k]}. ${o}</button>`).join('')}</div></div>`).join('')}
   if(Y.a){h+=`<h3 class="h3s">Trả lời câu hỏi theo bài khoá</h3><div class="sub" style="margin-bottom:8px">Tự trả lời thành tiếng rồi mở gợi ý.</div>`+Y.a.map(a=>`<details class="gcard yyq"><summary><span class="gt">${a[1][0]}</span><span class="gs">Bài khoá ${a[0]+1}</span></summary><div class="gbody"><div class="y" style="color:var(--accent)">${esc(a[1][1])}</div><div class="sub">${esc(a[1][2])}</div><div class="eg"><div class="z">${a[2][0]} ${sayB(a[2][0])}</div><div class="y">${esc(a[2][1])}</div><div class="v">${esc(a[2][2])}</div></div></div></details>`).join('')}
   if(Y.dia)h+=`<h3 class="h3s">Hoàn thành hội thoại</h3><div class="sub" style="margin-bottom:8px">Nghĩ từ cần điền rồi bấm vào chỗ trống để xem gợi ý.</div>`+Y.dia.map(d=>`<div class="pq"><div class="qz pre">${esc(d[0]).replace(/（([^）]+)）/g,(m,a)=>`<button class="gapb" onclick="this.classList.add('on')" aria-label="Xem đáp án">${a}</button>`)}</div><details><summary class="sub" style="cursor:pointer">Bản dịch</summary><div class="pre">${esc(d[1])}</div></details></div>`).join('');
   if(Y.fill)h+=`<h3 class="h3s">Chọn từ điền vào chỗ trống</h3><div class="cl" style="margin-bottom:10px">${Y.fill.bank.map((b,i)=>`<span class="ci"><b>${'ABCDE'[i]}</b><span class="cz">${b}</span></span>`).join('')}</div>`+Y.fill.it.map(f=>{const as=f[1].split('/');let k=0;return `<div class="pq"><div class="qz">${esc(f[0]).replace(/_{2,}/g,()=>`<select class="fsel" data-a="${as[k++]}" onchange="fSel(this)" aria-label="Chọn từ"><option value="">＿＿</option>${Y.fill.bank.map(b=>`<option>${b}</option>`).join('')}</select>`)}</div><details><summary class="sub" style="cursor:pointer">Bản dịch</summary>${esc(f[2])}</details></div>`}).join('');
   if(Y.act)h+=`<h3 class="h3s">Hoạt động</h3><div class="pq"><div>${esc(Y.act[0])}</div>${Y.act[1].map(x=>`<div class="stq" style="border-color:var(--purple)">${x[0]?`<b class="spk">${esc(x[0])}</b>`:''}<span class="zh" style="color:var(--ink)">${x[1]}</span> ${sayB(x[1])}<div class="stqv">${esc(x[2])}</div></div>`).join('')}</div>`;
-  if(Y.ve)h+=`<h3 class="h3s">Cùng đọc bài vè</h3>${veBox(Y.ve)}`;
+  if(Y.ve)h+=`<h3 class="h3s">Cùng đọc bài vè</h3>${veBox(Y.ve,n)}`;
   if(Y.gift)h+=`<h3 class="h3s">Góc văn hoá</h3><div class="pq">${esc(Y.gift)}</div>`;
   if(Y.sum){let s={};try{s=JSON.parse(localStorage.getItem('hsk1sum')||'{}')}catch(e){}
     h+=`<h3 class="h3s">Tổng kết bài ${n-2} đến bài ${n}</h3><div class="sub">Đánh dấu những điểm bạn đã hiểu và biết dùng.</div>`+Y.sum.map((x,i)=>`<label class="ck"><input type="checkbox" ${s[n+'_'+i]?'checked':''} onchange="ckS('${n}_${i}',this.checked)"><span>${esc(x[0])}<i>${esc(x[1])}</i></span></label>`).join('')}
